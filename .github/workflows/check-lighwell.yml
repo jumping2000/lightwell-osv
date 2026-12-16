@@ -1,34 +1,40 @@
-name: Check Red Hat Lightwell Patches
+name: Vulnerabilita Maven e Lightwell
 
 on:
-  workflow_dispatch: # Avvio manuale
   push:
-    paths:
-      - 'librerie.txt' # Si avvia in automatico ogni volta che modifichi librerie.txt
-  schedule:
-    - cron: '0 8 * * *' # Controllo giornaliero alle 8:00 UTC
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write # Necessario per salvare report.md nel repository
+  contents: read
 
 jobs:
-  check-osv:
+  scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: '3.11'
+          persist-credentials: false
 
-      - name: Run Lightwell OSV Check
-        run: python check-lightwell.py
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
 
-      - name: Commit e Push del report.md
-        run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
-          git config --local user.name "github-actions[bot]"
-          git add report.md
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiornamento report Lightwell OSV" && git push)
+      - name: Controlla le librerie
+        id: scan
+        timeout-minutes: 10
+        run: >
+          python check_vulnerabilita.py
+          --input librerie.txt
+          --output "$RUNNER_TEMP/report.md"
+
+      - name: Carica il report
+        if: ${{ !cancelled() && (steps.scan.outcome == 'success' || steps.scan.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-vulnerabilita
+          path: ${{ runner.temp }}/report.md
+          if-no-files-found: warn
+          retention-days: 14
