@@ -1,4 +1,4 @@
 org.springframework:spring-core
-org.springframework.batch:spring-batch-core
+org.springframework.batch:*
 dom4j:dom4j
 com.thoughtworks.xstream:xstream
