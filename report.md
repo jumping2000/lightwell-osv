@@ -1,6 +1,6 @@
 # Vulnerabilità Maven e backport Red Hat Lightwell
 
-Generato: 2026-12-16T22:55:47+00:00
+Generato: 2026-12-16T23:00:23+00:00
 
 Senza versione: catalogo, non verifica di una release installata.
 Lightwell: corrispondenza esatta con la base del backport, non verifica di accesso al pacchetto.
@@ -47,11 +47,43 @@ Nessun risultato non equivale ad assenza di vulnerabilità.
 | org.springframework:spring-core | Catalogo | Maven | Advisory di catalogo | [GHSA-wv88-pf73-x22p](https://osv.dev/vulnerability/GHSA-wv88-pf73-x22p) | CVE-2011-2730 | - | 2.5.7.SR023 |
 | org.springframework:spring-core | Catalogo | Maven | Advisory di catalogo | [GHSA-wv88-pf73-x22p](https://osv.dev/vulnerability/GHSA-wv88-pf73-x22p) | CVE-2011-2730 | - | 3.0.6 |
 | org.springframework:spring-core | Catalogo | Red Hat Lightwell:Maven | Backport pubblicato | [RHLW-2026-f342bdbd2d18aaa6](https://osv.dev/vulnerability/RHLW-2026-f342bdbd2d18aaa6) | CVE-2025-41249 | 5.3.18 | 5.3.18.rhlw-00010 |
+| org.springframework.batch:simple-cli-archetype | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:simple-cli-archetype | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-admin-manager | Catalogo | Maven | Advisory di catalogo | [GHSA-274r-p6v6-fhh4](https://osv.dev/vulnerability/GHSA-274r-p6v6-fhh4) | CVE-2017-12881 | - | 1.3.0.RELEASE |
+| org.springframework.batch:spring-batch-admin-manager | Catalogo | Maven | Advisory di catalogo | [GHSA-49mj-77q5-qw5g](https://osv.dev/vulnerability/GHSA-49mj-77q5-qw5g) | CVE-2017-12882 | - | 1.3.0.RELEASE |
+| org.springframework.batch:spring-batch-admin-manager | Catalogo | Maven | Advisory di catalogo | [GHSA-4cj8-779h-r25h](https://osv.dev/vulnerability/GHSA-4cj8-779h-r25h) | CVE-2018-1229 | - | - |
+| org.springframework.batch:spring-batch-admin-manager | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-admin-parent | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-admin-parent | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-admin-resources | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-admin-resources | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-archetypes | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-archetypes | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-bom | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-bom | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
 | org.springframework.batch:spring-batch-core | Catalogo | Maven | Advisory di catalogo | [GHSA-3wc8-659g-r88q](https://osv.dev/vulnerability/GHSA-3wc8-659g-r88q) | CVE-2019-3774 | - | 3.0.10.RELEASE |
 | org.springframework.batch:spring-batch-core | Catalogo | Maven | Advisory di catalogo | [GHSA-3wc8-659g-r88q](https://osv.dev/vulnerability/GHSA-3wc8-659g-r88q) | CVE-2019-3774 | - | 4.0.2.RELEASE |
 | org.springframework.batch:spring-batch-core | Catalogo | Maven | Advisory di catalogo | [GHSA-3wc8-659g-r88q](https://osv.dev/vulnerability/GHSA-3wc8-659g-r88q) | CVE-2019-3774 | - | 4.1.1.RELEASE |
 | org.springframework.batch:spring-batch-core | Catalogo | Maven | Advisory di catalogo | [GHSA-4ph4-q9r5-6wm6](https://osv.dev/vulnerability/GHSA-4ph4-q9r5-6wm6) | CVE-2020-5411 | - | 4.2.3 |
 | org.springframework.batch:spring-batch-core | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-docs | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-docs | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-infrastructure | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-infrastructure | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-infrastructure-tests | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-infrastructure-tests | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-integration | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-integration | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-parent | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-parent | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-samples | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-samples | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-test | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-test | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-tuple | Catalogo | Maven | Nessun advisory trovato | - | - | - | - |
+| org.springframework.batch:spring-batch-tuple | Catalogo | Red Hat Lightwell:Maven | Nessun advisory trovato | - | - | - | - |
 | dom4j:dom4j | Catalogo | Maven | Advisory di catalogo | [GHSA-6pcc-3rfx-4gpm](https://osv.dev/vulnerability/GHSA-6pcc-3rfx-4gpm) | CVE-2018-1000632 | - | - |
 | dom4j:dom4j | Catalogo | Maven | Advisory di catalogo | [GHSA-hwj3-m3p6-hj38](https://osv.dev/vulnerability/GHSA-hwj3-m3p6-hj38) | CVE-2020-10683 | - | - |
 | dom4j:dom4j | Catalogo | Red Hat Lightwell:Maven | Backport pubblicato | [RHLW-2026-f43b17f69a51feee](https://osv.dev/vulnerability/RHLW-2026-f43b17f69a51feee) | CVE-2018-1000632, CVE-2020-10683 | 1.6.1 | 1.6.1.rhlw-00004 |
