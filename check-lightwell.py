@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""Controllo Maven upstream e catalogo backport Lightwell, senza dipendenze esterne."""
+"""Genera un report Markdown per Maven upstream e Red Hat Lightwell."""
+
 import argparse
 from datetime import datetime
 from functools import lru_cache
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import sys
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-OSV = "https://api.osv.dev/v1/query"
-CENTRAL = "https://search.maven.org/solrsearch/select"
+OSV_API = "https://api.osv.dev/v1/query"
+MAVEN_REPO = "https://repo.maven.apache.org/maven2"
+MAVEN_SEARCH = "https://search.maven.org/solrsearch/select"
 MAVEN = "Maven"
 LIGHTWELL = "Red Hat Lightwell:Maven"
+USER_AGENT = "maven-osv-lightwell-check/1.0"
 TOKEN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
+GROUP = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*")
 VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]*")
+CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
 def parse_line(line):
-    parts = [p.strip() for p in line.split(":")]
+    parts = [part.strip() for part in line.split(":")]
     if len(parts) == 1 and TOKEN.fullmatch(parts[0]):
         return "artifact", "", parts[0], None
-    if len(parts) not in (2, 3) or not TOKEN.fullmatch(parts[0]):
+    if len(parts) not in (2, 3) or not GROUP.fullmatch(parts[0]):
         raise ValueError("usa artifactId, groupId:artifactId[:versione] o groupId:*")
     group, artifact = parts[:2]
     if len(parts) == 2 and artifact.endswith("*"):
@@ -41,7 +47,7 @@ def parse_line(line):
 
 
 def request_json(url, payload=None):
-    headers = {"Accept": "application/json", "User-Agent": "maven-osv-lightwell-check/1.0"}
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     data = None
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -53,27 +59,64 @@ def request_json(url, payload=None):
     return result
 
 
+class MavenDirectoryParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.entries = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        href = dict(attrs).get("href") or ""
+        if href.endswith("/") and TOKEN.fullmatch(href[:-1]):
+            self.entries.add(href[:-1])
+
+
 @lru_cache(maxsize=256)
 def discover(mode, group, artifact):
-    # Per un gruppo si pagina l'indice e si applica il prefisso in locale.
-    query = f'a:"{artifact}"' if mode == "artifact" else f'g:"{group}"'
+    if mode == "group":
+        group_path = "/".join(quote(part, safe="") for part in group.split("."))
+        base_url = f"{MAVEN_REPO}/{group_path}/"
+        headers = {"User-Agent": USER_AGENT}
+        try:
+            with urlopen(Request(base_url, headers=headers), timeout=30) as response:
+                listing = response.read().decode("utf-8")
+        except HTTPError as exc:
+            if exc.code == 404:
+                return []
+            raise
+
+        parser = MavenDirectoryParser()
+        parser.feed(listing)
+        parser.close()
+        names = []
+        for candidate in sorted(parser.entries):
+            if not candidate.startswith(artifact):
+                continue
+            # I sottogruppi non hanno metadati di artefatto a questo livello.
+            metadata_url = f"{base_url}{quote(candidate, safe='')}/maven-metadata.xml"
+            try:
+                with urlopen(Request(metadata_url, headers=headers), timeout=30):
+                    names.append(f"{group}:{candidate}")
+            except HTTPError as exc:
+                if exc.code != 404:
+                    raise
+        return names
+
+    # L'indice di ricerca serve solo per i nomi senza groupId.
     found = set()
     start = 0
     while True:
-        params = urlencode({"q": query, "rows": 100, "start": start, "wt": "json"})
-        data = request_json(f"{CENTRAL}?{params}")
-        page = data["response"]
+        params = urlencode({"q": f'a:"{artifact}"', "rows": 100, "start": start, "wt": "json"})
+        page = request_json(f"{MAVEN_SEARCH}?{params}")["response"]
         docs = page["docs"]
-        for doc in docs:
-            g, a = doc["g"], doc["a"]
-            if mode == "artifact" and a == artifact:
-                found.add(f"{g}:{a}")
-            elif mode == "group" and g == group and a.startswith(artifact):
-                found.add(f"{g}:{a}")
+        if page["start"] != start:
+            raise ValueError("paginazione Maven Central incoerente")
+        found.update(f"{doc['g']}:{doc['a']}" for doc in docs if doc["a"] == artifact)
         start += len(docs)
         if start >= page["numFound"]:
             return sorted(found)
-        if not docs or start != page["start"] + len(docs):
+        if not docs:
             raise ValueError("paginazione Maven Central incompleta")
 
 
@@ -85,7 +128,7 @@ def osv_query(ecosystem, name, version=None):
     records = {}
     tokens = set()
     while True:
-        page = request_json(OSV, payload)
+        page = request_json(OSV_API, payload)
         if "code" in page or "error" in page:
             raise ValueError("errore restituito da OSV")
         for advisory in page.get("vulns", []):
@@ -101,21 +144,19 @@ def osv_query(ecosystem, name, version=None):
 
 
 def advisory_rows(ecosystem, name, version):
-    # Per Lightwell non si usa il filtro OSV sulla versione upstream:
-    # la base esatta del backport e' un campo separato dal range di advisory.
     records = osv_query(ecosystem, name, version if ecosystem == MAVEN else None)
     rows = set()
     for advisory in records:
         advisory_id = advisory["id"]
         ids = {advisory_id, *advisory.get("aliases", []), *advisory.get("upstream", [])}
-        cves = ", ".join(sorted(x for x in ids if re.fullmatch(r"CVE-\d{4}-\d{4,}", x))) or "-"
+        cves = ", ".join(sorted(x for x in ids if CVE.fullmatch(x))) or "-"
         for affected in advisory.get("affected", []):
             pkg = affected.get("package", {})
             if (pkg.get("ecosystem"), pkg.get("name")) != (ecosystem, name):
                 continue
             fixes = {
-                event["fixed"] for r in affected.get("ranges", [])
-                if r.get("type") in ("ECOSYSTEM", "SEMVER")
+                event["fixed"]
+                for r in affected.get("ranges", []) if r.get("type") in ("ECOSYSTEM", "SEMVER")
                 for event in r.get("events", []) if event.get("fixed")
             }
             base = "-"
@@ -131,7 +172,7 @@ def advisory_rows(ecosystem, name, version):
 
 
 def cell(value):
-    return str(value).replace("|", "&#124;").replace("<", "&lt;").replace("\n", " ")
+    return str(value).replace("|", "&#124;").replace("<", "&lt;").replace("\n", " ").replace("\r", " ")
 
 
 def main():
@@ -148,12 +189,12 @@ def main():
         return 2
 
     lines = [
-        "# Vulnerabilita Maven e backport Red Hat Lightwell",
+        "# Vulnerabilità Maven e backport Red Hat Lightwell",
         "", f"Generato: {datetime.now().astimezone().isoformat(timespec='seconds')}", "",
         "Senza versione: catalogo, non verifica di una release installata.",
         "Lightwell: corrispondenza esatta con la base del backport, non verifica di accesso al pacchetto.",
         "Le versioni fixed Maven sono limiti riportati dall'advisory, non una raccomandazione di upgrade.",
-        "Nessun risultato non equivale ad assenza di vulnerabilita.", "",
+        "Nessun risultato non equivale ad assenza di vulnerabilità.", "",
         "| Libreria o input | Versione | Fonte | Esito | Advisory | CVE | Base backport | Versioni fixed |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -163,13 +204,13 @@ def main():
 
     seen = set()
     incomplete = False
-    valid_input = False
+    has_input = False
     errors = (URLError, OSError, ValueError, KeyError, TypeError)
     for number, raw in enumerate(source.splitlines(), 1):
         text = raw.split("#", 1)[0].strip()
         if not text:
             continue
-        valid_input = True
+        has_input = True
         try:
             mode, group, artifact, version = parse_line(text)
             names = [f"{group}:{artifact}"] if mode == "exact" else discover(mode, group, artifact)
@@ -178,7 +219,7 @@ def main():
             incomplete = True
             continue
         if not names or (mode == "artifact" and len(names) != 1):
-            reason = ("ArtifactId ambiguo: " + ", ".join(names)) if names else "Nessuna coordinata in Maven Central"
+            reason = "ArtifactId ambiguo: " + ", ".join(names) if names else "Nessuna coordinata in Maven Central"
             row(text, "-", "Maven Central", reason, "-", "-", "-", "-")
             incomplete = True
             continue
@@ -205,7 +246,7 @@ def main():
                         status = "Backport pubblicato" if fixed != "-" else "Advisory senza versione fixed"
                     link = f"[{aid}](https://osv.dev/vulnerability/{quote(aid, safe='')})"
                     row(name, label, ecosystem, status, link, cves, base, fixed)
-    if not valid_input:
+    if not has_input:
         print("Nessuna libreria da verificare nel file di input.", file=sys.stderr)
         return 2
     if incomplete:
@@ -221,4 +262,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
