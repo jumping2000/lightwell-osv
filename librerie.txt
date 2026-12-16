@@ -1,18 +1,9 @@
 # Verifica una versione upstream precisa
 org.springframework:spring-core:5.3.39
 
-# Elenca gli advisory di un singolo modulo, senza filtro di versione
-org.springframework:spring-web
-
-# Cerca per artifactId esatto; se è ambiguo, mostra le coordinate candidate
-spring-core
-
-# Ricerca allargata per gruppo Maven
-org.springframework:*
-org.springframework.boot:*
 org.springframework.batch:*
+org.springframework:spring-batch*
 
 # Oppure limita la ricerca ai moduli con un certo prefisso
-# org.springframework.boot:spring-boot-starter-*
 org.dom4j:*
 com.thoughtworks.xstream:*
