@@ -1,5 +1,5 @@
 # Report Patch Red Hat Lightwell (OSV.dev)
-*Ultimo aggiornamento: 2026-12-16 21:33:21*
+*Ultimo aggiornamento: 2026-12-16 21:34:43*
 
 | Libreria | Versione cercata | Stato | Versioni Patchate (`.rhlw`) | CVE / Advisory |
 | :--- | :--- | :--- | :--- | :--- |
