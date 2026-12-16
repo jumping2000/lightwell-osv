@@ -26,7 +26,7 @@ jobs:
         id: scan
         timeout-minutes: 10
         run: >
-          python check_vulnerabilita.py
+          python check-vulnerabilita.py
           --input librerie.txt
           --output "$RUNNER_TEMP/report.md"
 
