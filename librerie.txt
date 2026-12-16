@@ -1,9 +1,18 @@
-# Ricerca generica (mostra tutte le patch disponibili su Lightwell per la libreria)
-org.springframework.batch:spring-batch-core
-org.springframework.batch:spring-batch-infrastructure
+# Verifica una versione upstream precisa
+org.springframework:spring-core:5.3.39
 
-# Ricerca per versione specifica (mostra solo le patch che risolvono vulnerabilità di quella versione)
-com.fasterxml.woodstox:woodstox-core:6.0.3
-org.dom4j:dom4j
-org.springframework:spring-webflux
-com.thoughtworks.xstream:xstream
+# Elenca gli advisory di un singolo modulo, senza filtro di versione
+org.springframework:spring-web
+
+# Cerca per artifactId esatto; se è ambiguo, mostra le coordinate candidate
+spring-core
+
+# Ricerca allargata per gruppo Maven
+org.springframework:*
+org.springframework.boot:*
+org.springframework.batch:*
+
+# Oppure limita la ricerca ai moduli con un certo prefisso
+# org.springframework.boot:spring-boot-starter-*
+org.dom4j:*
+com.thoughtworks.xstream:*
