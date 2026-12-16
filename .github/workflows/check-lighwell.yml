@@ -1,0 +1,34 @@
+name: Check Red Hat Lightwell Patches
+
+on:
+  workflow_dispatch: # Avvio manuale
+  push:
+    paths:
+      - 'librerie.txt' # Si avvia in automatico ogni volta che modifichi librerie.txt
+  schedule:
+    - cron: '0 8 * * *' # Controllo giornaliero alle 8:00 UTC
+
+permissions:
+  contents: write # Necessario per salvare report.md nel repository
+
+jobs:
+  check-osv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Lightwell OSV Check
+        run: python check_lightwell.py
+
+      - name: Commit e Push del report.md
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add report.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiornamento report Lightwell OSV" && git push)
