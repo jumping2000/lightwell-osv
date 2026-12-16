@@ -24,7 +24,7 @@ jobs:
           python-version: '3.11'
 
       - name: Run Lightwell OSV Check
-        run: python check_lightwell.py
+        run: python check-lightwell.py
 
       - name: Commit e Push del report.md
         run: |
