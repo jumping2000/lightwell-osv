@@ -4,3 +4,6 @@ org.springframework.batch:spring-batch-infrastructure
 
 # Ricerca per versione specifica (mostra solo le patch che risolvono vulnerabilità di quella versione)
 com.fasterxml.woodstox:woodstox-core:6.0.3
+org.dom4j:dom4j
+org.springframework:spring-webflux
+com.thoughtworks.xstream:xstream
